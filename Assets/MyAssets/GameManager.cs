@@ -54,6 +54,10 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        if (winPanel) winPanel.SetActive(false);
+        if (losePanel) losePanel.SetActive(false);
+        if (loadingScreen) loadingScreen.SetActive(false);
+
         timeLeft = timeLimit;
         UpdateUI();
         UpdateTimerUI();
@@ -146,7 +150,11 @@ public class GameManager : MonoBehaviour
         if (finished) return;
         finished = true;
 
-        bool lastLevel = SceneManager.GetActiveScene().buildIndex == LastLevelIndex;
+        int level = SceneManager.GetActiveScene().buildIndex;
+        Save.Unlock(level + 1);
+        if (timeLimit > 0f) Save.SubmitBest(level, timeLimit - timeLeft);
+
+        bool lastLevel = level == LastLevelIndex;
         if (winTitle != null) winTitle.text = lastLevel ? "You finished the game!" : "You Win";
 
         winPanel.SetActive(true);
