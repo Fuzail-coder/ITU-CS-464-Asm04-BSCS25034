@@ -12,6 +12,7 @@ public class LevelLoader : MonoBehaviour
     [SerializeField] Image bar;                  // Image Type: Filled, Horizontal
 
     [Header("Scene list")]
+    [SerializeField] float minLoadTime = 1f;     // the bar takes at least this long to fill
     [SerializeField] int menuIndex = 0;
     [SerializeField] int creditsIndex = 6;       // after Credits, LoadNext wraps to the menu
     [SerializeField] float holdAtFull = 0.25f;   // lets the bar be seen reaching 100%
@@ -56,13 +57,16 @@ public class LevelLoader : MonoBehaviour
         AsyncOperation op = SceneManager.LoadSceneAsync(index);
         op.allowSceneActivation = false;          // hold at 90% so the bar can reach 100%
 
-        while (op.progress < 0.9f)
+        float shown = 0f;
+        while (shown < 1f)
         {
-            if (bar) bar.fillAmount = Mathf.Clamp01(op.progress / 0.9f);
+            float target = Mathf.Clamp01(op.progress / 0.9f);          // real progress
+            shown = Mathf.MoveTowards(shown, target,
+                                      Time.unscaledDeltaTime / minLoadTime); // never faster than minLoadTime
+            if (bar) bar.fillAmount = shown;
             yield return null;
         }
 
-        if (bar) bar.fillAmount = 1f;
         yield return new WaitForSecondsRealtime(holdAtFull);
         op.allowSceneActivation = true;
     }
