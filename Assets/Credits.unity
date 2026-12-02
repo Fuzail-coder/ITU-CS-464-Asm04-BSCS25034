@@ -277,7 +277,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelLoader
   loadingScreen: {fileID: 0}
   bar: {fileID: 0}
-  menuIndex: 6
+  menuIndex: 0
   creditsIndex: 6
   holdAtFull: 0.25
 --- !u!4 &443296861
