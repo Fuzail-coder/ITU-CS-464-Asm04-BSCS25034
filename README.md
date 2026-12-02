@@ -1,60 +1,97 @@
-# ITU-CS-464-Asm04-BSCS25034
-Sounds
-https://drive.google.com/file/d/1sBPZIyiCdVQ4XFDUudKpbaycZaBBReFQ/view?usp=sharing
 # CS464 Assignment 04 · Fuzail · BSCS25034
 
-<p>
-<img src="Docs/hud-16x9.png" width="320" alt="The HUD at 16:9">
-<img src="Docs/hud-4x3.png" width="240" alt="The HUD at 4:3">
-<img src="Docs/hud-gray.png" width="320" alt="The HUD in grayscale">
-</p>
+**Course:** CS464 – Game Development
+**Assignment:** 04 – Menus, Sound and a Memory
+**Engine:** Unity
+**Student:** Fuzail
+**Roll Number:** BSCS25034
 
-<p>
-<img src="Docs/win.png" width="320" alt="Win panel">
-<img src="Docs/lose.png" width="320" alt="Lose panel">
-</p>
+---
+
+## Gameplay Video
+
+**Video (90–180 s):** https://drive.google.com/file/d/1Y2wJOliXzmAAfcC09iLXGOalo7j-IaYL/view?usp=sharing
+
+The demonstration should include:
+
+- HUD and gameplay
+- Coin pickup and damage sound effects
+- Pickup and hit feedback
+- Pause and restart functionality
+- Win and game-over screens
+- Level progression and saving
+
+---
+
+## Screenshots
+
+### HUD and Game Interface
+
+\<p align="center">   \<img src="hud-4x3.png" width="45%" alt="HUD at 4:3">   \<img src="hud-gray.png" width="45%" alt="HUD in grayscale"> \</p>
+
+### Game States
+
+\<p align="center">   \<img src="lose.png" width="45%" alt="Game Over Screen">   \<img src="win.png" width="45%" alt="Victory Screen"> \</p>
+
+---
 
 ## Settings
 
-Colours and ratios were measured from screenshots, so they are approximate.
+The following settings document the current implementation. Colour values and contrast ratios are approximate measurements from the available screenshots.
 
-| Part | Setting | Value | Why |
-|---|---|---|---|
-| A | Harmony · base hue | Not a strict scheme · base hue 20° (brown/orange) | Warm brown and orange for the lose screen, green and yellow for the win screen, so the two outcomes read differently at a glance. |
-| A | Dark · mid · light | #5A260D · #EC5600 · #F5F5F5 | Dark brown lose panel, orange button, near-white button. |
-| A | Accents | #FFFF40 · #008F00 | Yellow title and green panel on the win screen. |
-| A | HUD text on its panel | 1.73 : 1 (#FEFEFE on the sky) | The Time and Score text has no panel, so it sits directly on the sky. |
-| A | Button label on the button | Restart 2.21 : 1 · Quit 3.57 : 1 · Next Level 2.16 : 1 | All below the 4.5 : 1 WCAG AA target. |
-| B | Music · SFX groups, as mixed | No mixer yet · No mixer yet | Music and SFX are not routed through an AudioMixer yet. |
-| B | Slider at 1 · 0.5 · 0.0001 | 0 dB · -6 dB · -80 dB | `Save.ToDecibels` uses `Mathf.Log10(Mathf.Max(v, 0.0001f)) * 20`, so the slider is perceptually even and never reaches log(0). |
-| C | Damage (hazard hit), in Levels 2–4 | 2D (spatial blend 0) · no rolloff · Min 1 m · Max 500 m (unused) | Played through `SfxPlayer`, whose four AudioSources are 2D, so distance does not change the volume. |
-| C | Coin pickup | Logarithmic · Min 1 m · Max 500 m | Played with `AudioSource.PlayClipAtPoint`, which uses Unity's default 3D settings. |
-| C | AudioListener | On the Main Camera (every scene) | Hearing is relative to the camera, which follows the player. |
-| D | `unlocked` | int · default 1 | Level 1 must always be playable on a fresh install. |
-| D | `best1` ... `best5` | float · `HasKey` checked first | 0 is a valid-looking time, so a missing key has to be distinguished from a real record. |
-| D | `MusicVolume` | float · default 1 | A missing key must not mean silence. |
+| Part | Setting                    | Value                                                  | Why                                                                                              |
+| ---- | -------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| A    | Harmony · Base hue         | No strict harmony · 20°                                | Brown and orange distinguish the lose screen, while green and yellow distinguish the win screen. |
+| A    | Dark · Mid · Light         | `#5A260D` · `#EC5600` · `#F5F5F5`                      | Used for the dark lose panel, orange buttons and light UI elements.                              |
+| A    | Accents                    | `#FFFF40` · `#008F00`                                  | Yellow highlights and green elements distinguish the victory interface.                          |
+| A    | HUD text on background     | 1.73 : 1                                               | Time and Score text currently appear directly over the sky without a solid panel.                |
+| A    | Button label contrast      | Restart 2.21 : 1 · Quit 3.57 : 1 · Next Level 2.16 : 1 | These values are below the required 4.5 : 1 contrast target.                                     |
+| B    | Music · SFX groups         | No Audio Mixer yet                                     | Music and sound effects are not currently routed through separate Audio Mixer groups.            |
+| B    | Slider at 1 · 0.5 · 0.0001 | 0 dB · -6 dB · -80 dB                                  | `Save.ToDecibels` converts linear slider values into logarithmic decibels.                       |
+| C    | Damage sound · Levels 2–4  | 2D · Spatial Blend 0                                   | Played through the SfxPlayer, so its volume does not change with distance.                       |
+| C    | Coin pickup                | Logarithmic · Min 1 m · Max 500 m                      | Played using `AudioSource.PlayClipAtPoint` with Unity's default 3D audio settings.               |
+| C    | AudioListener              | Main Camera · Every scene                              | The camera follows the player, keeping the listener positioned with the gameplay view.           |
+| D    | `unlocked`                 | Integer · Default 1                                    | Ensures Level 1 remains accessible on a fresh installation.                                      |
+| D    | `best1`–`best5`            | Float · HasKey checked first                           | Distinguishes an actual recorded time from a missing saved record.                               |
+| D    | `MusicVolume`              | Float · Default 1                                      | Ensures the game does not start muted when no previous volume setting exists.                    |
+
+---
 
 ## Answers
 
-1. **What `Time.timeScale = 0` stops in my game, and what it doesn't:**
-   `GameManager` sets it to 0 in `Win()` and `Lose()`. That freezes everything driven by scaled time: the countdown timer (`timeLeft -= Time.deltaTime`), physics and rigidbody movement, the respawn delay (`WaitForSeconds`) and the hit flash loop in `Hazard` (`t += Time.deltaTime`). It does not stop `Update` from running, so the Restart, Quit and Next Level buttons still respond. Audio keeps playing, and the loading screen progress bar still works because it only uses `yield return null`. `Load()` sets `timeScale` back to 1 before loading, so the next scene does not start frozen.
+### 1. What `Time.timeScale = 0` stops in my game, and what it doesn't:
 
-2. **What survives a LoadScene in my game, and how:**
-   `SfxPlayer` survives because its `Awake` calls `DontDestroyOnLoad(gameObject)`, and a singleton guard (`if (Instance != null) { Destroy(gameObject); return; }`) destroys any duplicate that a reloaded scene brings with it. Saved data survives through `PlayerPrefs`, accessed only in `Save.cs`: the unlocked level, the best times and the music volume. Everything else is rebuilt in each scene: `GameManager.Instance` is set again in `Awake`, so score, lives and the timer start fresh.
+In my game, `GameManager` sets `Time.timeScale` to zero when `Win()` or `Lose()` is called. This stops gameplay systems that depend on scaled time, including the countdown timer, physics, rigidbody movement, respawn delays using `WaitForSeconds`, and hit-flash timing. However, `Update()` continues running, so UI buttons remain responsive. Audio also continues playing, and the loading progress coroutine can continue. Before loading another scene, `Load()` restores `Time.timeScale` to 1.
 
-3. **Why every PlayerPrefs read in my game has a default:**
-   On a first run, or after the data is cleared, no keys exist. Without a default, `GetFloat` and `GetInt` return 0. For `MusicVolume` that would silently mute the game. For `unlocked` it would lock every level. For `best1`–`best5` it would show a fake record of 0 seconds. A default (`unlocked` = 1, `MusicVolume` = 1) gives a sensible first-run state, and `HasKey` lets `Save.TryGetBest` tell "no record yet" apart from a real value.
+### 2. What survives a `LoadScene` in my game, and how:
 
-4. **An exception a forgotten unsubscribe would throw, and why mine can't:**
-   If `HealthBar` stayed subscribed to `Health.Damaged` and the HealthBar's UI was destroyed (for example on a scene load or restart), the next `Damaged` event would call `Set` on a destroyed object. That throws a `MissingReferenceException` when it touches the `Fill` or `Lag` image. Mine can't because `HealthBar` and `HurtSfxListener` subscribe in `OnEnable` and unsubscribe in `OnDisable`, so every `+=` has a matching `-=` before the object goes away.
+The `SfxPlayer` survives scene changes because its `Awake()` method uses `DontDestroyOnLoad()`. It also implements a singleton check that destroys duplicate instances when another scene loads. Persistent information is stored through `PlayerPrefs`, with `Save.cs` managing unlocked levels, best completion times and music volume. Other gameplay objects, including `GameManager`, are recreated when a new scene loads, resetting temporary gameplay information such as score, lives and the timer.
+
+### 3. Why every PlayerPrefs read in my game has a default:
+
+When a player launches the game for the first time, or clears saved data, PlayerPrefs may not contain the required keys. Without appropriate defaults, integer and float reads can return zero, potentially locking every level, muting the game or displaying an incorrect best time. My implementation uses sensible defaults, such as 1 for unlocked levels and music volume. Additionally, `HasKey()` checks whether a best-time record actually exists before displaying it.
+
+### 4. An exception a forgotten unsubscribe would throw, and why mine can't:
+
+If a component remains subscribed to a C# event after its GameObject has been destroyed, a later event invocation may attempt to access an invalid Unity object. In my implementation, this could cause a `MissingReferenceException` when accessing the HealthBar's Fill or Lag images. To prevent this, `HealthBar` and `HurtSfxListener` subscribe to the damage event in `OnEnable()` and unsubscribe in `OnDisable()`, ensuring that destroyed objects do not remain registered as listeners.
+
+---
 
 ## Credits
 
-All sounds are from Pixabay and used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+All externally sourced audio assets are obtained from Pixabay and used under the Pixabay Content License.
 
-| Sound | File | Title on Pixabay | Who made it | Source | Licence |
-|---|---|---|---|---|---|
-| Background music | `Background.mp3` | That Game Arcade | MoodMode | Pixabay (track ID 236111) | Pixabay Content License |
-| Coin pickup | `Coin.mp3` | coin recieved | RibhavAgrawal (marked "AI generated" on Pixabay) | Pixabay | Pixabay Content License |
-| Damage | `Damage.mp3` | Metal Hit Cartoon | Johnnyfarmer (Freesound) | Pixabay | Pixabay Content License |
-| Powerup | `Powerup.mp3` | power up (Type 1) | RibhavAgrawal (marked "AI generated" on Pixabay) | Pixabay | Pixabay Content License |
+| Sound            | File             | Title             | Creator                  | Source / Licence        |
+| ---------------- | ---------------- | ----------------- | ------------------------ | ----------------------- |
+| Background Music | `Background.mp3` | That Game Arcade  | MoodMode                 | Pixabay Content License |
+| Coin Pickup      | `Coin.mp3`       | coin recieved     | RibhavAgrawal            | Pixabay Content License |
+| Damage           | `Damage.mp3`     | Metal Hit Cartoon | Johnnyfarmer (Freesound) | Pixabay Content License |
+| Powerup          | `Powerup.mp3`    | power up (Type 1) | RibhavAgrawal            | Pixabay Content License |
+
+**Audio Resources:** [View Audio Assets](https://drive.google.com/file/d/1sBPZIyiCdVQ4XFDUudKpbaycZaBBReFQ/view?usp=sharing)
+
+**Licence:** [Pixabay Content License](https://pixabay.com/service/license-summary/)
+
+---
+
+**Repository:** [ITU-CS-464-Asm04-BSCS25034](https://github.com/Fuzail-coder/ITU-CS-464-Asm04-BSCS25034)
