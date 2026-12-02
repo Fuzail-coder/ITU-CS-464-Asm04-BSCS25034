@@ -42,7 +42,7 @@ AudioSource:
   m_GameObject: {fileID: 2424630078637638543}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 7455047435694064137, guid: d26a06be6133ea0459e4990e1730a075, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 0f58730076a5e9d48930ffa95077918a, type: 3}
   m_PlayOnAwake: 0
@@ -142,5 +142,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8171ea7caae14bb4a942562a4c527da3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersistentMusic
-  mixer: {fileID: 0}
+  mixer: {fileID: 24100000, guid: d26a06be6133ea0459e4990e1730a075, type: 2}
   volumeParameter: MusicVolume
