@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused) return;   // Update still runs at timeScale 0
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
         input = Vector3.ClampMagnitude(new Vector3(h, 0f, v), 1f);
