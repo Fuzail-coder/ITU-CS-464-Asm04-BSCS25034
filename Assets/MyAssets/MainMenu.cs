@@ -1,36 +1,44 @@
+using UnityEditor.Overlays;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Put this on an object in the main menu scene and wire the buttons' OnClick events.
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] Button continueButton;
+    [SerializeField] GameObject newGameButton;
+    [SerializeField] LevelLoader loader;
+
+    void Awake()
+    {
+        if (loader == null) loader = FindFirstObjectByType<LevelLoader>();
+    }
 
     void Start()
     {
         Time.timeScale = 1f;
-        // Hide the option when there is nothing to continue.
-        continueButton.interactable = Save.HasProgress;
+        continueButton.interactable = SaveData.HasProgress;
+
+        // A button is selected as the menu opens, so the arrow keys and Enter work.
+        GameObject first = continueButton.interactable ? continueButton.gameObject : newGameButton;
+        if (first != null) EventSystem.current.SetSelectedGameObject(first);
     }
 
     public void NewGame()
     {
-        Save.ResetProgress();
-        SceneManager.LoadScene(1);          // Level1
+        SaveData.ResetProgress();
+        loader.Load(SaveData.FirstLevel);
     }
 
-    public void Continue()
-    {
-        SceneManager.LoadScene(Save.Unlocked);
-    }
+    public void Continue() => loader.Load(SaveData.Unlocked);
 
     public void Quit()
     {
-    #if UNITY_EDITOR
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-    #else
+#else
         Application.Quit();
-    #endif
+#endif
     }
 }

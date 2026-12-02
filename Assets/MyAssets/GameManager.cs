@@ -1,9 +1,8 @@
 using System.Collections;
 using TMPro;
+using UnityEditor.Overlays;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
@@ -16,9 +15,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] GameObject losePanel;
     [SerializeField] TMP_Text winTitle;
 
-    [Header("Loading")]
-    [SerializeField] GameObject loadingScreen;
-    [SerializeField] Image bar;
+    [Header("Scene loading")]
+    [SerializeField] LevelLoader loader;
 
     [Header("Game")]
     [SerializeField] int maxLives = 5;
@@ -29,7 +27,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] Health player;
     [SerializeField] Transform respawnPoint;
     [SerializeField] TMP_Text scoreText;
-     
+
 
     [Header("Timer")]
     [SerializeField] float timeLimit = 60f;
@@ -39,24 +37,23 @@ public class GameManager : MonoBehaviour
     [SerializeField] GameObject heartPrefab;
     [SerializeField] Transform[] heartSpawnPoints;
 
-    const int LastLevelIndex = 5;
-    const int CreditsIndex = 6;
-
     GameObject heart;
     int score;
     float timeLeft;
     bool finished;
-    bool loading;
 
     public bool Finished => finished;
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        if (loader == null) loader = FindFirstObjectByType<LevelLoader>();
+    }
 
     void Start()
     {
         if (winPanel) winPanel.SetActive(false);
         if (losePanel) losePanel.SetActive(false);
-        if (loadingScreen) loadingScreen.SetActive(false);
 
         timeLeft = timeLimit;
         UpdateUI();
@@ -150,11 +147,12 @@ public class GameManager : MonoBehaviour
         if (finished) return;
         finished = true;
 
-        int level = SceneManager.GetActiveScene().buildIndex;
-        Save.Unlock(level + 1);
-        if (timeLimit > 0f) Save.SubmitBest(level, timeLimit - timeLeft);
+        int level = gameObject.scene.buildIndex;
+        float time = timeLimit > 0f ? timeLimit - timeLeft : Time.timeSinceLevelLoad;
+        SaveData.Record(level, time);
+        SaveData.Unlock(level + 1);
 
-        bool lastLevel = level == LastLevelIndex;
+        bool lastLevel = level >= SaveData.LastLevel;
         if (winTitle != null) winTitle.text = lastLevel ? "You finished the game!" : "You Win";
 
         winPanel.SetActive(true);
@@ -172,42 +170,18 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    // ---- Scene loading (formerly LevelLoader) ----
+    // ---- Buttons: kept so the existing OnClick wiring still works. All loading is LevelLoader's. ----
 
-    public void Restart() => Load(SceneManager.GetActiveScene().buildIndex);
-    public void MainMenu() => Load(0);
+    public void Restart() => loader.Reload();
+    public void MainMenu() => loader.LoadMenu();
+    public void NextLevel() => loader.LoadNext();   // after Level 5 this leads to Credits
 
-    public void NextLevel()
-    {
-        int i = SceneManager.GetActiveScene().buildIndex;
-        Load(i >= CreditsIndex ? 0 : i + 1);
-    }
-
-    public void Load(int index)
-    {
-        if (loading) return;
-        loading = true;
-        Time.timeScale = 1f;
-        StartCoroutine(LoadRoutine(index));
-    }
-
-    IEnumerator LoadRoutine(int index)
-    {
-        if (loadingScreen) loadingScreen.SetActive(true);
-
-        AsyncOperation op = SceneManager.LoadSceneAsync(index);
-        while (!op.isDone)
-        {
-            if (bar) bar.fillAmount = Mathf.Clamp01(op.progress / 0.9f);
-            yield return null;
-        }
-    }
     public void Quit()
     {
-    #if UNITY_EDITOR
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-    #else
+#else
         Application.Quit();
-    #endif
+#endif
     }
 }
